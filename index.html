@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emprunts obligataires – Simulateur</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📈%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f9fc;--card:#fff;--text:#0a2540;--muted:#425466;--line:#e3e8ee;--a:#635bff;--b:#00b8d9;--hl:#f0efff;--ok:#0e8a5f;--err:#c0392b;--nav:rgba(255,255,255,.8);--sh:0 13px 27px -5px rgba(50,50,93,.12),0 8px 16px -8px rgba(0,0,0,.1);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--card:#111b2e;--text:#eaf0fb;--muted:#9fb0c8;--line:#233049;--a:#8b85ff;--b:#33d1ee;--hl:#1b2547;--ok:#4ade9f;--err:#ff8a80;--nav:rgba(11,18,32,.8);--sh:0 13px 27px -5px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1220;--card:#111b2e;--text:#eaf0fb;--muted:#9fb0c8;--line:#233049;--a:#8b85ff;--b:#33d1ee;--hl:#1b2547;--ok:#4ade9f;--err:#ff8a80;--nav:rgba(11,18,32,.8);--sh:0 13px 27px -5px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:20;background:var(--nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:26px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.05rem;color:var(--text);text-decoration:none}
+.logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--a),var(--b));display:block}
+nav a.l{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:500;transition:color .2s}nav a.l:hover{color:var(--a)}
+.sp{flex:1}
+.ib{background:none;border:1px solid var(--line);color:var(--text);border-radius:99px;width:36px;height:36px;cursor:pointer;transition:transform .3s,border-color .2s}
+.ib:hover{transform:rotate(25deg);border-color:var(--a)}
+.hero{position:relative;overflow:hidden;padding:84px 0 70px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.45;z-index:0;animation:drift 16s ease-in-out infinite alternate}
+.hero:before{width:520px;height:520px;right:-120px;top:-180px;background:#a960ee}
+.hero:after{width:460px;height:460px;right:200px;top:-120px;background:#33d1ee;animation-delay:-6s}
+@keyframes drift{to{transform:translate(-60px,50px) scale(1.15)}}
+.hero .wrap{position:relative;z-index:1}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;color:var(--a);background:var(--hl);padding:5px 13px;border-radius:99px;margin-bottom:20px}
+.hero h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.08;letter-spacing:-.035em;margin:0 0 18px;max-width:720px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--a),#e0559c 60%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:1.15rem;color:var(--muted);max-width:560px;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.pill{display:inline-block;padding:11px 20px;border-radius:99px;font-weight:600;font-size:.95rem;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.pill.p{background:var(--a);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--a) 45%,transparent)}
+.pill.s{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.pill:hover{transform:translateY(-2px)}
+.stats{display:flex;gap:34px;margin-top:40px;flex-wrap:wrap}
+.stats b{display:block;font-size:1.5rem;letter-spacing:-.02em}.stats span{font-size:.85rem;color:var(--muted)}
+main{padding-bottom:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;margin-bottom:22px;box-shadow:var(--sh);opacity:0;transform:translateY(14px);animation:up .6s ease forwards}
+.card:nth-of-type(2){animation-delay:.08s}.card:nth-of-type(3){animation-delay:.16s}.card:nth-of-type(4){animation-delay:.24s}
+@keyframes up{to{opacity:1;transform:none}}
+h2{font-size:1.25rem;letter-spacing:-.015em;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-weight:600}
+input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;box-shadow:0 1px 1px rgba(0,0,0,.04);transition:border-color .2s,box-shadow .2s}
+input:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 22%,transparent)}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);padding:4px;border-radius:10px;margin:20px 0 4px;flex-wrap:wrap}
+.seg button{flex:1;min-width:140px;border:0;background:none;color:var(--muted);padding:10px 12px;border-radius:7px;font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;transition:all .25s}
+.seg button.on{background:var(--card);color:var(--a);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.9rem;font-weight:500;cursor:pointer;transition:transform .15s,border-color .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--a)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-3px);border-color:var(--a)}
+.kpi b{display:block;font-size:1.45rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.leg{display:flex;gap:16px;font-size:.82rem;color:var(--muted);margin:0 0 8px;flex-wrap:wrap}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg{width:100%;height:auto;display:block}
+.gl{stroke:var(--line)}.ax{fill:var(--muted);font-size:11px}
+.bar{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.go .bar{transform:scaleY(1)}
+.ln{fill:none;stroke:var(--text);stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s ease .4s}
+.go .ln{stroke-dashoffset:0}
+.dot{fill:var(--text);opacity:0;transition:opacity .4s 1.4s}.go .dot{opacity:1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-variant-numeric:tabular-nums}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+th:first-child,td:first-child{text-align:center}
+tbody tr{opacity:0;animation:up .45s ease forwards;transition:background .2s}
+tbody tr:hover{background:var(--hl)}
+tfoot td{font-weight:700;border:0}
+.cmp{display:grid;gap:12px}
+.cr{display:grid;grid-template-columns:190px 1fr 130px;gap:14px;align-items:center;padding:14px 16px;border-radius:12px;border:1px solid var(--line)}
+.cr.sel{background:var(--hl);border-color:var(--a)}
+.tr{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:4px}
+.tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));border-radius:9px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.mk{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--a)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--hl);color:var(--a)}
+.note{font-size:.88rem;color:var(--muted)}.ok{color:var(--ok);font-weight:600}.err{color:var(--err);font-weight:600}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600}
+code{background:var(--hl);color:var(--a);padding:1px 6px;border-radius:6px;font-size:.9em}
+footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.85rem;padding:26px 16px}
+@media(max-width:720px){.cr,.mk{grid-template-columns:1fr}nav a.l{display:none}.hero{padding-top:50px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card,tbody tr{opacity:1;transform:none}.bar{transform:none}.ln{stroke-dashoffset:0}.dot{opacity:1}}
+@media print{nav,.hero,.btns,.seg,#inp{display:none}.card{box-shadow:none;break-inside:avoid;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#"><i></i>Obligations</a>
+<a class="l" href="#inp">Simulateur</a><a class="l" href="#res">Résultats</a><a class="l" href="#ccard">Comparaison</a><a class="l" href="#formules">Formules</a>
+<span class="sp"></span><button class="ib" id="theme" title="Mode clair / sombre" aria-label="Changer de thème">🌓</button></div></nav>
+<header class="hero"><div class="wrap">
+<span class="tag">● Mathématiques financières</span>
+<h1>Maîtrisez vos <em>emprunts obligataires</em>.</h1>
+<p>Simulez un emprunt, visualisez son tableau d’amortissement, comparez les modes de remboursement et mesurez le coût réel grâce au taux actuariel.</p>
+<div class="cta"><a class="pill p" href="#inp">Lancer une simulation</a><a class="pill s" href="#formules">Voir les formules</a></div>
+<div class="stats"><div><b>3</b><span>modes de remboursement</span></div><div><b>Temps réel</b><span>calculs instantanés</span></div><div><b>CSV · PDF</b><span>export en un clic</span></div></div>
+</div></header>
+<main class="wrap">
+<section class="card" id="inp">
+<h2>Paramètres de l’emprunt</h2>
+<div class="grid">
+<div><label for="N">Nombre d’obligations (N)</label><input id="N" type="number" value="10000" min="1" step="1"></div>
+<div><label for="C">Valeur nominale (C)</label><input id="C" type="number" value="100" min="0" step="any"></div>
+<div><label for="E">Prix d’émission (E)</label><input id="E" type="number" value="98" min="0" step="any"></div>
+<div><label for="R">Prix de remboursement (R)</label><input id="R" type="number" value="102" min="0" step="any"></div>
+<div><label for="i">Taux nominal (%)</label><input id="i" type="number" value="6" min="0" step="any"></div>
+<div><label for="n">Durée (années)</label><input id="n" type="number" value="5" min="1" max="60" step="1"></div>
+<div><label for="frais">Frais d’émission</label><input id="frais" type="number" value="0" min="0" step="any"></div>
+</div>
+<div class="seg" id="seg">
+<button data-m="annuite" class="on">Annuités constantes</button><button data-m="constant">Amortissement constant</button><button data-m="infine">In fine</button></div>
+<div class="btns"><button class="btn" id="demo">📘 Exemple du cours</button><button class="btn" id="pair">⚖️ Sans primes (E = R = C)</button><button class="btn" id="csv">⬇️ Exporter en CSV</button><button class="btn" id="prt">🖨️ Imprimer / PDF</button></div>
+<p id="msg" class="err"></p>
+</section>
+
+<section class="card" id="res" hidden>
+<h2 id="title"></h2><div class="kpis" id="kpis"></div>
+</section>
+
+<section class="card" id="ch" hidden>
+<h2>Répartition de chaque annuité</h2>
+<p class="leg"><span><i style="background:var(--a)"></i>Amortissement</span><span><i style="background:var(--b)"></i>Intérêts</span><span><i style="background:var(--text)"></i>Obligations restantes (échelle propre)</span></p>
+<svg id="svg" viewBox="0 0 600 250" role="img" aria-label="Graphique des annuités par année"></svg>
+</section>
+
+<section class="card" id="tcard" hidden>
+<h2>Tableau d’amortissement</h2>
+<div class="scroll"><table><thead><tr><th>Année</th><th>Vivantes</th><th>Intérêt</th><th>Amorties</th><th>Amortissement</th><th>Annuité</th><th>Restantes</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+<p class="note" id="chk"></p>
+</section>
+
+<section class="card" id="ccard" hidden>
+<h2>Comparaison des trois modes</h2><div class="cmp" id="cmp"></div>
+<p class="note">Taux actuariel t : N·E − frais = Σ aₖ(1+t)<sup>−k</sup> (dichotomie). Plus la barre est longue, plus les intérêts totaux sont élevés.</p>
+</section>
+
+<section class="card" id="mcard" hidden>
+<h2>Sensibilité au taux de marché</h2>
+<div class="mk"><div><label for="mkt">Taux de marché : <b id="mv"></b></label><input id="mkt" type="range" min="0.5" max="15" step="0.05" value="7"></div>
+<div id="mo"></div></div>
+</section>
+
+<section class="card" id="formules"><h2>Formules</h2>
+<details open><summary>Principe</summary><p class="note">Intérêt de l’année k : <code>Iₖ = Nₖ₋₁·C·i</code>. Annuité : <code>aₖ = Iₖ + mₖ·R</code>.</p></details>
+<details><summary>Annuités constantes</summary><p class="note"><code>q = C·i/R</code>, <code>m₁ = N·q/((1+q)ⁿ − 1)</code>, <code>mₖ = m₁(1+q)ᵏ⁻¹</code>, <code>a = m₁·R + N·C·i</code>. Les nombres d’obligations sont arrondis (arrondi sur le cumul, dernière année ajustée pour solder N), d’où des annuités quasi constantes.</p></details>
+<details><summary>Amortissement constant et in fine</summary><p class="note">Constant : <code>mₖ = N/n</code>. In fine : <code>mₖ = 0</code> sauf <code>mₙ = N</code>.</p></details>
+</section>
+</main>
+<footer>Simulateur d’emprunts obligataires · Projet de mathématiques financières · Les calculs sont fournis à titre pédagogique</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const LIB={annuite:"Annuités constantes",constant:"Amortissement constant",infine:"Remboursement in fine"};
+const fm=(x,d=2)=>x.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const f2=x=>fm(x),f0=x=>fm(x,0),pc=x=>isNaN(x)?"n/d":fm(x*100,4)+" %";
+const short=x=>x>=1e6?fm(x/1e6,1)+" M":x>=1e3?fm(x/1e3,0)+" k":fm(x,0);
+let mode="annuite",last=null;
+
+function read(){
+  const p={N:+$("N").value,C:+$("C").value,E:+$("E").value,R:+$("R").value,i:+$("i").value/100,n:+$("n").value,frais:+$("frais").value||0,mkt:+$("mkt").value/100,mode};
+  if(!Number.isInteger(p.N)||p.N<=0)throw"N doit être un entier strictement positif.";
+  if(!Number.isInteger(p.n)||p.n<=0||p.n>60)throw"La durée doit être un entier entre 1 et 60.";
+  if(!(p.C>0&&p.E>0&&p.R>0))throw"C, E et R doivent être strictement positifs.";
+  if(!(p.i>0))throw"Le taux nominal doit être strictement positif.";
+  if(p.frais<0||p.frais>=p.N*p.E)throw"Les frais doivent être compris entre 0 et N·E.";
+  return p;
+}
+function theo(p,m){
+  const q=p.C*p.i/p.R;
+  if(m==="constant")return Array(p.n).fill(p.N/p.n);
+  if(m==="infine")return Array.from({length:p.n},(_,k)=>k===p.n-1?p.N:0);
+  const m1=p.N*q/(Math.pow(1+q,p.n)-1);
+  return Array.from({length:p.n},(_,k)=>m1*Math.pow(1+q,k));
+}
+function tableau(p,m){
+  let viv=p.N,cT=0,cE=0;
+  return theo(p,m).map((x,j)=>{
+    const k=j+1;cT+=x;const c=k===p.n?p.N:Math.round(cT),am=c-cE;cE=c;
+    const interet=viv*p.C*p.i,amort=am*p.R,r={k,debut:viv,interet,am,amort,annuite:interet+amort,fin:viv-am};
+    viv-=am;return r;
+  });
+}
+const va=(fl,t)=>fl.reduce((s,f,j)=>s+f/Math.pow(1+t,j+1),0);
+function taux(p,m){
+  const fl=tableau(p,m).map(r=>r.annuite),cible=p.N*p.E-p.frais;let lo=1e-9,hi=5;
+  if(va(fl,lo)<cible)return NaN;
+  for(let it=0;it<200;it++){const mid=(lo+hi)/2;va(fl,mid)>cible?lo=mid:hi=mid}
+  return(lo+hi)/2;
+}
+function count(el,to,fmt){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=fmt(to);return}
+  const t0=performance.now(),d=900;
+  (function s(t){const u=Math.min(1,(t-t0)/d),e=1-Math.pow(1-u,3);el.textContent=fmt(to*e);if(u<1)requestAnimationFrame(s)})(t0);
+}
+function chart(t,p){
+  const W=600,H=250,L=46,Rr=14,T=14,B=28,pw=W-L-Rr,ph=H-T-B,max=Math.max(...t.map(r=>r.annuite))*1.1,bw=pw/t.length,w=Math.min(bw*.6,64);
+  let s="";
+  for(let g=0;g<=4;g++){const y=T+ph-ph*g/4;s+=`<line class="gl" x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+4}" text-anchor="end">${short(max*g/4)}</text>`}
+  const pts=[];
+  t.forEach((r,j)=>{
+    const x=L+bw*j+(bw-w)/2,hA=ph*r.amort/max,hI=ph*r.interet/max,d=j*90;
+    s+=`<rect class="bar" style="transition-delay:${d}ms" x="${x}" y="${T+ph-hA}" width="${w}" height="${hA}" fill="var(--a)" rx="3"/>`;
+    s+=`<rect class="bar" style="transition-delay:${d+60}ms" x="${x}" y="${T+ph-hA-hI}" width="${w}" height="${hI}" fill="var(--b)" rx="3"/>`;
+    s+=`<text class="ax" x="${x+w/2}" y="${H-9}" text-anchor="middle">An ${r.k}</text>`;
+    pts.push([x+w/2,T+ph-ph*r.fin/p.N]);
+  });
+  s+=`<polyline class="ln" pathLength="1" points="${pts.map(q=>q.join(",")).join(" ")}"/>`+pts.map(q=>`<circle class="dot" cx="${q[0]}" cy="${q[1]}" r="3.5"/>`).join("");
+  const sv=$("svg");sv.classList.remove("go");sv.innerHTML=s;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sv.classList.add("go")));
+}
+function run(){
+  $("msg").textContent="";let p;
+  try{p=read()}catch(e){$("msg").textContent=e;["res","ch","tcard","ccard","mcard"].forEach(i=>$(i).hidden=true);return}
+  const t=tableau(p,mode),q=p.C*p.i/p.R,totI=t.reduce((s,r)=>s+r.interet,0),totA=t.reduce((s,r)=>s+r.annuite,0),tr=taux(p,mode);
+  last={p,t};
+  $("title").textContent="Résultats · "+LIB[mode];
+  const K=[[p.N*p.E,f2,"Montant encaissé (N·E)"],[p.C*p.i,f2,"Coupon annuel (C·i)"]];
+  if(mode==="annuite"){const m1=p.N*q/(Math.pow(1+q,p.n)-1);K.push([m1,x=>fm(x,2),"m₁ théorique (obligations)"],[m1*p.R+p.N*p.C*p.i,f2,"Annuité théorique constante"])}
+  K.push([tr,x=>isNaN(tr)?"n/d":fm(x*100,4)+" %","Taux actuariel de l’émetteur"],[totI,f2,"Total des intérêts"]);
+  $("kpis").innerHTML=K.map(k=>`<div class="kpi"><b>0</b><span>${k[2]}</span></div>`).join("");
+  [...$("kpis").querySelectorAll("b")].forEach((b,j)=>isNaN(K[j][0])?b.textContent="n/d":count(b,K[j][0],K[j][1]));
+  chart(t,p);
+  $("tb").innerHTML=t.map((r,j)=>`<tr style="animation-delay:${j*60}ms"><td>${r.k}</td><td>${f0(r.debut)}</td><td>${f2(r.interet)}</td><td>${f0(r.am)}</td><td>${f2(r.amort)}</td><td>${f2(r.annuite)}</td><td>${f0(r.fin)}</td></tr>`).join("");
+  $("tf").innerHTML=`<tr><td>Total</td><td></td><td>${f2(totI)}</td><td>${f0(t.reduce((s,r)=>s+r.am,0))}</td><td>${f2(t.reduce((s,r)=>s+r.amort,0))}</td><td>${f2(totA)}</td><td></td></tr>`;
+  const ok=t.reduce((s,r)=>s+r.am,0)===p.N&&t[t.length-1].fin===0;
+  $("chk").innerHTML=ok?'<span class="ok">✔ Contrôle : toutes les obligations sont amorties, dette finale nulle.</span>':'<span class="err">Contrôle échoué.</span>';
+  const all=Object.keys(LIB).map(m=>{const tt=tableau(p,m);return{m,ti:tt.reduce((s,r)=>s+r.interet,0),x:taux(p,m)}}),mx=Math.max(...all.map(a=>a.ti));
+  $("cmp").innerHTML=all.map(a=>`<div class="cr ${a.m===mode?"sel":""}"><b>${LIB[a.m]}</b><div><div class="tr"><i data-w="${a.ti/mx*100}"></i></div><span class="note">Intérêts : ${f2(a.ti)}</span></div><b style="text-align:right">${pc(a.x)}</b></div>`).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".tr i").forEach(i=>i.style.width=i.dataset.w+"%")));
+  market();["res","ch","tcard","ccard","mcard"].forEach(i=>$(i).hidden=false);
+}
+function market(){
+  if(!last)return;const{p,t}=last,m=+$("mkt").value/100;$("mv").textContent=fm(m*100)+" %";
+  const fl=Array(p.n).fill(p.C*p.i);fl[p.n-1]+=p.R;const prix=va(fl,m),pv=va(t.map(r=>r.annuite),m);
+  const tag=prix>p.C?"au-dessus du pair":prix<p.C?"en dessous du pair":"au pair";
+  $("mo").innerHTML=`<p style="margin:0">Prix d’une obligation in fine : <b>${f2(prix)}</b> <span class="badge">${tag}</span></p><p class="note" style="margin:4px 0 0">Valeur actuelle des annuités (${LIB[mode].toLowerCase()}) : <b>${f2(pv)}</b> contre ${f2(p.N*p.E)} encaissés.</p>`;
+}
+function setv(o){for(const k in o)$(k).value=o[k];setMode(o.mode||mode)}
+function setMode(m){mode=m;document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));run()}
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+document.querySelectorAll("#inp input").forEach(e=>e.addEventListener("input",run));
+$("mkt").addEventListener("input",market);
+$("demo").onclick=()=>{setv({N:10000,C:100,E:98,R:102,i:6,n:5,frais:0});$("mkt").value=7;setMode("annuite")};
+$("pair").onclick=()=>{setv({N:10000,C:100,E:100,R:100,i:6,n:5,frais:0});$("mkt").value=6;setMode("annuite")};
+$("prt").onclick=()=>window.print();
+$("csv").onclick=()=>{if(!last)return;
+  const rows=[["annee","vivantes_debut","interet","amorties","amortissement","annuite","vivantes_fin"],...last.t.map(r=>[r.k,r.debut,r.interet.toFixed(2),r.am,r.amort.toFixed(2),r.annuite.toFixed(2),r.fin])];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.join(";")).join("\n")],{type:"text/csv"}));a.download="tableau_amortissement.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("theme").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark"};
+run();
+</script>
+</body>
+</html>
